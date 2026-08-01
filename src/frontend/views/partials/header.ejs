@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Panel VPN</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body data-session-expires-at="<%= sessionExpiresAt || '' %>">
+<header class="topbar">
+  <a href="/" class="brand">Panel VPN</a>
+  <% if (currentUser) { %>
+    <nav>
+      <a class="<%= path === '/' ? 'active' : '' %>" href="/">Dashboard</a>
+      <a class="<%= path.startsWith('/vpns') ? 'active' : '' %>" href="/vpns">VPN</a>
+      <a class="<%= path === '/history' ? 'active' : '' %>" href="/history">Historial</a>
+      <% if (currentUser.role === 'admin') { %><a class="<%= path.startsWith('/users') ? 'active' : '' %>" href="/users">Usuarios</a><% } %>
+    </nav>
+    <div class="user-actions"><span><%= currentUser.displayName %></span><form action="/logout" method="post"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="link-button">Salir</button></form></div>
+  <% } %>
+</header>
+<main class="container">

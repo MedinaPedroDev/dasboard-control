@@ -1,0 +1,23 @@
+(() => {
+  const refresh = document.querySelector('#refresh-interval');
+  if (refresh) {
+    const key = 'panel-vpn:refresh-minutes';
+    const saved = localStorage.getItem(key) || '3';
+    refresh.value = saved;
+    let timer;
+    const schedule = () => {
+      clearTimeout(timer);
+      localStorage.setItem(key, refresh.value);
+      timer = setTimeout(() => window.location.reload(), Number(refresh.value) * 60_000);
+    };
+    refresh.addEventListener('change', schedule);
+    schedule();
+  }
+
+  const expiresAt = Number(document.body.dataset.sessionExpiresAt || 0);
+  const dialog = document.querySelector('#session-dialog');
+  if (expiresAt && dialog) {
+    const delay = Math.max(0, expiresAt - Date.now() - 5 * 60_000);
+    setTimeout(() => dialog.showModal(), delay);
+  }
+})();

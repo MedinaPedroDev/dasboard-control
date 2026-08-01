@@ -1,0 +1,6 @@
+<%- include('../partials/header') %>
+<section class="page-heading"><div><h1>VPN</h1><p>Consulta disponibilidad, asigna o deshabilita.</p></div><% if (currentUser.role === 'admin') { %><a class="button" href="/vpns/new">Nueva VPN</a><% } %></section>
+<% if (message) { %><p class="alert success"><%= message %></p><% } %>
+<form class="filters" method="get"><label>Buscar<input name="search" value="<%= filters.search %>" placeholder="Nombre o descripción"></label><label>Estado<select name="status"><option value="">Todos</option><% ['deshabilitada','programada','operativa','suspendida'].forEach((status) => { %><option value="<%= status %>" <%= filters.status === status ? 'selected' : '' %>><%= status %></option><% }) %></select></label><button>Filtrar</button><a href="/vpns">Limpiar</a></form>
+<section class="panel"><% if (!vpns.length) { %><p>No hay VPN que coincidan con los filtros.</p><% } else { %><%- include('../partials/vpn-table', { vpns }) %><% } %></section>
+<%- include('../partials/footer') %>
