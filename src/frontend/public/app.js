@@ -15,9 +15,9 @@
   }
 
   const expiresAt = Number(document.body.dataset.sessionExpiresAt || 0);
-  const dialog = document.querySelector('#session-dialog');
-  if (expiresAt && dialog) {
+  const modalElement = document.querySelector('#session-dialog');
+  if (expiresAt && modalElement && window.bootstrap) {
     const delay = Math.max(0, expiresAt - Date.now() - 5 * 60_000);
-    setTimeout(() => dialog.showModal(), delay);
+    setTimeout(() => bootstrap.Modal.getOrCreateInstance(modalElement).show(), delay);
   }
 })();

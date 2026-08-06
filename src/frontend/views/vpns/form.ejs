@@ -1,1 +1,53 @@
-<%- include('../partials/header') %><section class="form-card"><h1>Nueva VPN</h1><% if (error) { %><p class="alert error"><%= error %></p><% } %><form method="post" action="/vpns"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><label>Nombre<input name="name" value="<%= vpn.name || '' %>" required maxlength="120"></label><label>Descripción<textarea name="description" rows="4"><%= vpn.description || '' %></textarea></label><div class="form-actions"><a href="/vpns">Cancelar</a><button>Crear VPN</button></div></form></section><%- include('../partials/footer') %>
+<%- include('../partials/header') %>
+    <div class="row justify-content-center">
+        <div class="col-lg-7 col-xl-6">
+            <nav aria-label="Migas de pan">
+                <ol class="breadcrumb small">
+                    <li class="breadcrumb-item"><a href="/vpns">VPN</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Nueva VPN</li>
+                </ol>
+            </nav>
+            <section class="card border-0 shadow-sm">
+                <div class="card-body p-4 p-md-5">
+                    <h1 class="h3 fw-bold mb-1">Nueva VPN</h1>
+                    <p class="text-body-secondary mb-4">Registra una nueva conexión en el inventario.</p>
+                    <% if (error) { %>
+                        <div class="alert alert-danger" role="alert">
+                            <%= error %>
+                        </div>
+                        <% } %>
+                            <form method="post" action="/vpns"><input type="hidden" name="_csrf"
+                                    value="<%= csrfToken %>">
+                                <div class="mb-3"><label class="form-label" for="name">Nombre</label><input
+                                        class="form-control" id="name" name="name" value="<%= vpn.name || '' %>"
+                                        required maxlength="120" autofocus></div>
+                                <fieldset class="mb-3">
+                                    <legend class="form-label">Tipo de VPN</legend>
+                                    <div class="row g-2">
+                                        <div class="col-sm-6"><input class="btn-check" type="radio" name="vpnType"
+                                                id="type-normal" value="normal" <%=vpn.vpnType !=='permanent'
+                                                ? 'checked' : '' %>><label
+                                                class="btn btn-outline-primary text-start w-100 h-100 p-3 text-center"
+                                                for="type-normal"><strong class="d-block">Normal</strong></label></div>
+                                        <div class="col-sm-6"><input class="btn-check" type="radio" name="vpnType"
+                                                id="type-permanent" value="permanent" <%=vpn.vpnType==='permanent'
+                                                ? 'checked' : '' %>><label
+                                                class="btn btn-outline-primary text-start w-100 h-100 p-3 text-center"
+                                                for="type-permanent"><strong class="d-block">Permanente</strong></label>
+                                        </div>
+                                    </div>
+                                </fieldset>
+                                <div class="mb-4"><label class="form-label"
+                                        for="description">Descripción</label><textarea class="form-control"
+                                        id="description" name="description" rows="4"
+                                        placeholder="Información útil para identificar esta VPN"><%= vpn.description || '' %></textarea>
+                                </div>
+                                <div class="d-flex justify-content-end gap-2"><a class="btn btn-light"
+                                        href="/vpns">Cancelar</a><button class="btn btn-primary">Crear VPN</button>
+                                </div>
+                            </form>
+                </div>
+            </section>
+        </div>
+    </div>
+    <%- include('../partials/footer') %>

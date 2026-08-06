@@ -1,6 +1,49 @@
 <%- include('../partials/header') %>
-<section class="page-heading"><div><h1>VPN</h1><p>Consulta disponibilidad, asigna o deshabilita.</p></div><% if (currentUser.role === 'admin') { %><a class="button" href="/vpns/new">Nueva VPN</a><% } %></section>
-<% if (message) { %><p class="alert success"><%= message %></p><% } %>
-<form class="filters" method="get"><label>Buscar<input name="search" value="<%= filters.search %>" placeholder="Nombre o descripción"></label><label>Estado<select name="status"><option value="">Todos</option><% ['deshabilitada','programada','operativa','suspendida'].forEach((status) => { %><option value="<%= status %>" <%= filters.status === status ? 'selected' : '' %>><%= status %></option><% }) %></select></label><button>Filtrar</button><a href="/vpns">Limpiar</a></form>
-<section class="panel"><% if (!vpns.length) { %><p>No hay VPN que coincidan con los filtros.</p><% } else { %><%- include('../partials/vpn-table', { vpns }) %><% } %></section>
-<%- include('../partials/footer') %>
+    <section class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-end gap-3 mb-4">
+        <div>
+            <p class="eyebrow mb-1">Operaciones</p>
+            <h1 class="h2 fw-bold mb-1">VPN</h1>
+            <p class="text-body-secondary mb-0">Consulta disponibilidad, asigna o deshabilita.</p>
+        </div>
+        <% if (currentUser.role==='admin' ) { %><a class="btn btn-primary" href="/vpns/new">+ Nueva VPN</a>
+            <% } %>
+    </section>
+    <% if (message) { %>
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <%= message %><button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+        </div>
+        <% } %>
+            <form class="card border-0 shadow-sm mb-4" method="get">
+                <div class="card-body">
+                    <div class="row g-3 align-items-end">
+                        <div class="col-md-6"><label class="form-label" for="search">Buscar</label><input
+                                class="form-control" id="search" name="search" value="<%= filters.search %>"
+                                placeholder="Nombre o descripción"></div>
+                        <div class="col-sm-6 col-md-3"><label class="form-label" for="status">Estado</label><select
+                                class="form-select" id="status" name="status">
+                                <option value="">Todos</option>
+                                <%
+                                    ['deshabilitada','habilitada','programada','operativa','suspendida'].forEach((status)=>
+                                    { %><option value="<%= status %>" <%=filters.status===status ? 'selected' : '' %>>
+                                        <%= status %>
+                                    </option>
+                                    <% }) %>
+                            </select></div>
+                        <div class="col-sm-6 col-md-3 d-flex gap-2"><button
+                                class="btn btn-primary flex-grow-1">Filtrar</button><a class="btn btn-outline-secondary"
+                                href="/vpns">Limpiar</a></div>
+                    </div>
+                </div>
+            </form>
+            <section class="card border-0 shadow-sm">
+                <div class="card-body p-0">
+                    <% if (!vpns.length) { %>
+                        <div class="empty-state">
+                            <h2 class="h6">Sin resultados</h2>
+                            <p class="text-body-secondary mb-0">No hay VPN que coincidan con los filtros.</p>
+                        </div>
+                        <% } else { %><%- include('../partials/vpn-table', { vpns }) %>
+                                <% } %>
+                </div>
+            </section>
+            <%- include('../partials/footer') %>

@@ -2,6 +2,8 @@
 
 Panel web Node.js para administrar VPN disponibles, programadas, operativas y suspendidas. Está pensado para publicarse detrás de Nginx y usar MariaDB/MySQL.
 
+El panel admite VPN normales, asignadas por un rango inclusivo de fechas, y VPN permanentes, que se habilitan o deshabilitan sin período.
+
 ## Inicio rápido
 
 1. Copia `.env.example` a `.env` y completa las credenciales de una base de datos MariaDB vacía.

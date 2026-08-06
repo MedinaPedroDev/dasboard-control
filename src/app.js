@@ -39,7 +39,7 @@ export function createApp({ pool, config }) {
   app.use(authRoutes(pool));
   app.use(requireAuth);
   app.get('/', async (req, res, next) => {
-    try { res.render('dashboard', await dashboard(pool)); } catch (error) { next(error); }
+    try { res.render('dashboard', await dashboard(pool, req.query)); } catch (error) { next(error); }
   });
   app.use(vpnRoutes(pool));
   app.use(userRoutes(pool));

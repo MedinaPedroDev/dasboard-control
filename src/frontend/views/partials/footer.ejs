@@ -1,5 +1,15 @@
 </main>
-<dialog id="session-dialog"><h2>La sesión está por vencer</h2><p>Extiéndela por una hora para continuar trabajando.</p><form method="post" action="/session/extend"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button>Extender una hora</button></form></dialog>
+<div class="modal fade" id="session-dialog" tabindex="-1" aria-labelledby="session-dialog-title" aria-hidden="true" data-bs-backdrop="static">
+  <div class="modal-dialog modal-dialog-centered"><div class="modal-content border-0 shadow">
+    <div class="modal-body p-4 p-sm-5 text-center">
+      <div class="session-icon mx-auto mb-3" aria-hidden="true">!</div>
+      <h2 class="h4" id="session-dialog-title">La sesión está por vencer</h2>
+      <p class="text-body-secondary">Extiéndela por una hora para continuar trabajando sin perder tu progreso.</p>
+      <form method="post" action="/session/extend"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn btn-primary w-100">Extender una hora</button></form>
+    </div>
+  </div></div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
 <script src="/app.js"></script>
 </body>
 </html>

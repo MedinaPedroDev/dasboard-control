@@ -3,20 +3,36 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#172554">
   <title>Panel VPN</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
   <link rel="stylesheet" href="/styles.css">
 </head>
-<body data-session-expires-at="<%= sessionExpiresAt || '' %>">
-<header class="topbar">
-  <a href="/" class="brand">Panel VPN</a>
-  <% if (currentUser) { %>
-    <nav>
-      <a class="<%= path === '/' ? 'active' : '' %>" href="/">Dashboard</a>
-      <a class="<%= path.startsWith('/vpns') ? 'active' : '' %>" href="/vpns">VPN</a>
-      <a class="<%= path === '/history' ? 'active' : '' %>" href="/history">Historial</a>
-      <% if (currentUser.role === 'admin') { %><a class="<%= path.startsWith('/users') ? 'active' : '' %>" href="/users">Usuarios</a><% } %>
-    </nav>
-    <div class="user-actions"><span><%= currentUser.displayName %></span><form action="/logout" method="post"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="link-button">Salir</button></form></div>
-  <% } %>
+<body class="bg-body-tertiary" data-session-expires-at="<%= sessionExpiresAt || '' %>">
+<header class="navbar navbar-expand-lg navbar-dark sticky-top app-navbar shadow-sm">
+  <div class="container-xl">
+    <a href="/" class="navbar-brand d-flex align-items-center gap-2 fw-semibold">
+      <span class="brand-mark" aria-hidden="true">V</span>
+      <span>Panel VPN</span>
+    </a>
+    <% if (currentUser) { %>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavigation" aria-controls="mainNavigation" aria-expanded="false" aria-label="Abrir navegación">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="mainNavigation">
+        <nav class="navbar-nav me-auto mb-2 mb-lg-0">
+          <a class="nav-link <%= path === '/' ? 'active' : '' %>" <%= path === '/' ? 'aria-current="page"' : '' %> href="/">Dashboard</a>
+          <a class="nav-link <%= path.startsWith('/vpns') ? 'active' : '' %>" href="/vpns">VPN</a>
+          <a class="nav-link <%= path === '/history' ? 'active' : '' %>" href="/history">Historial</a>
+          <% if (currentUser.role === 'admin') { %><a class="nav-link <%= path.startsWith('/users') ? 'active' : '' %>" href="/users">Usuarios</a><% } %>
+        </nav>
+        <div class="d-flex align-items-center gap-3 text-white-50 user-menu">
+          <div class="text-lg-end lh-sm"><span class="d-block text-white small fw-semibold"><%= currentUser.displayName %></span><small><%= currentUser.role === 'admin' ? 'Administrador' : 'Operativo' %></small></div>
+          <a class="btn btn-outline-light btn-sm" href="/account/password">Cambiar contraseña</a>
+          <form action="/logout" method="post" class="m-0"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn btn-light btn-sm text-primary">Salir</button></form>
+        </div>
+      </div>
+    <% } %>
+  </div>
 </header>
-<main class="container">
+<main class="container-xl py-4 py-lg-5">

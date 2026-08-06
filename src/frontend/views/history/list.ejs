@@ -1,1 +1,144 @@
-<%- include('../partials/header') %><section class="page-heading"><div><h1>Historial</h1><p>Auditoría de acciones realizadas en el sistema.</p></div></section><form class="filters" method="get"><label>Evento<select name="eventType"><option value="">Todos</option><option value="assignment.created" <%= filters.eventType === 'assignment.created' ? 'selected' : '' %>>Asignación</option><option value="assignment.disabled" <%= filters.eventType === 'assignment.disabled' ? 'selected' : '' %>>Deshabilitación</option><option value="auth.login_succeeded" <%= filters.eventType === 'auth.login_succeeded' ? 'selected' : '' %>>Inicio de sesión</option></select></label><label>Desde<input type="date" name="from" value="<%= filters.from || '' %>"></label><label>Hasta<input type="date" name="to" value="<%= filters.to || '' %>"></label><button>Filtrar</button></form><section class="panel table-wrap"><table><thead><tr><th>Fecha</th><th>Evento</th><th>Usuario</th><th>Detalles</th></tr></thead><tbody><% rows.forEach((row) => { %><tr><td><%= row.created_at %></td><td><%= row.event_type %></td><td><%= row.actor_name || 'Sistema' %></td><td><code><%= row.metadata || '—' %></code></td></tr><% }) %><% if (!rows.length) { %><tr><td colspan="4">No hay eventos para los filtros seleccionados.</td></tr><% } %></tbody></table></section><%- include('../partials/footer') %>
+<%- include('../partials/header') %>
+    <% const eventOptions={ vpn: [['', 'Todos' ], ['vpn.created', 'VPN creada' ], ['vpn.enabled', 'VPN habilitada' ],
+        ['vpn.disabled', 'VPN deshabilitada' ], ['assignment.created', 'Asignación' ],
+        ['assignment.updated', 'Corrección' ], ['assignment.disabled', 'VPN deshabilitada' ]], auth: [['', 'Todos' ],
+        ['auth.login_succeeded', 'Inicio exitoso' ], ['auth.login_failed', 'Inicio fallido' ],
+        ['auth.login_denied', 'Acceso denegado' ], ['auth.account_locked', 'Cuenta bloqueada' ]], users: [['', 'Todos'
+        ], ['user.created', 'Usuario creado' ], ['user.activated', 'Usuario activado' ],
+        ['user.deactivated', 'Usuario inhabilitado' ], ['user.password_changed', 'Contraseña actualizada por el usuario' ], ['user.password_reset', 'Contraseña restablecida' ],
+        ['user.password_reset_cli', 'Restablecimiento desde consola' ]] }; %>
+        <% const queryFor=(changes={})=> { const params = new URLSearchParams(); const values = { ...filters, ...changes
+            }; Object.entries(values).forEach(([key, value]) => { if (value !== '' && value != null) params.set(key,
+            String(value)); }); return params.toString(); }; %>
+            <section class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
+                <div>
+                    <p class="eyebrow mb-1">Trazabilidad</p>
+                    <h1 class="h2 fw-bold mb-1">Historial</h1>
+                    <p class="text-body-secondary mb-0">Auditoría de acciones realizadas en el sistema.</p>
+                </div>
+                <div class="dropdown"><button class="btn btn-success dropdown-toggle" type="button"
+                        data-bs-toggle="dropdown" aria-expanded="false">Exportar</button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item"
+                                href="/history/export?<%= queryFor({ format: 'xlsx', page: '' }) %>">Excel moderno
+                                (.xlsx)</a></li>
+                        <li><a class="dropdown-item"
+                                href="/history/export?<%= queryFor({ format: 'xls', page: '' }) %>">Excel compatible
+                                (.xls)</a></li>
+                    </ul>
+                </div>
+            </section>
+            <nav class="nav nav-tabs mb-4" aria-label="Categorías del historial"><a
+                    class="nav-link <%= filters.category === 'vpn' ? 'active' : '' %>"
+                    href="/history?category=vpn">VPN</a><a
+                    class="nav-link <%= filters.category === 'auth' ? 'active' : '' %>"
+                    href="/history?category=auth">Inicios de sesión</a><a
+                    class="nav-link <%= filters.category === 'users' ? 'active' : '' %>"
+                    href="/history?category=users">Usuarios</a></nav>
+            <form class="card border-0 shadow-sm mb-4" method="get"><input type="hidden" name="category"
+                    value="<%= filters.category %>">
+                <div class="card-body">
+                    <div class="row g-3 align-items-end">
+                        <div class="col-sm-6 col-lg-3"><label class="form-label" for="eventType">Evento</label><select
+                                class="form-select" id="eventType" name="eventType">
+                                <% eventOptions[filters.category].forEach(([value, label])=> { %><option
+                                        value="<%= value %>" <%=filters.eventType===value ? 'selected' : '' %>><%= label
+                                            %>
+                                    </option>
+                                    <% }) %>
+                            </select></div>
+                        <div class="col-sm-6 col-lg-2"><label class="form-label" for="month">Mes completo</label><input
+                                class="form-control" id="month" type="month" name="month" value="<%= filters.month %>">
+                        </div>
+                        <div class="col-sm-6 col-lg-2"><label class="form-label" for="from">Desde</label><input
+                                class="form-control" id="from" type="date" name="from" value="<%= filters.from %>">
+                        </div>
+                        <div class="col-sm-6 col-lg-2"><label class="form-label" for="to">Hasta</label><input
+                                class="form-control" id="to" type="date" name="to" value="<%= filters.to %>"></div>
+                        <div class="col-sm-6 col-lg-1"><label class="form-label" for="pageSize">Mostrar</label><select
+                                class="form-select" id="pageSize" name="pageSize">
+                                <% pageSizes.forEach((size)=> { %><option value="<%= size %>" <%=pageSize===size
+                                        ? 'selected' : '' %>><%= size %>
+                                    </option>
+                                    <% }) %>
+                            </select></div>
+                        <div class="col-sm-6 col-lg-2 d-flex gap-2"><button
+                                class="btn btn-primary flex-grow-1">Filtrar</button><a class="btn btn-outline-secondary"
+                                href="/history?category=<%= filters.category %>">Limpiar</a></div>
+                    </div>
+                </div>
+            </form>
+            <section class="card border-0 shadow-sm">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-4">Fecha</th>
+                                <th>Evento</th>
+                                <% if (filters.category==='vpn' ) { %>
+                                    <th>VPN</th>
+                                    <% } %>
+                                        <th>Usuario</th>
+                                        <th class="pe-4">Detalles</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% rows.forEach((row)=> { %><tr>
+                                    <td class="ps-4 text-nowrap"><small>
+                                            <%= row.created_at %>
+                                        </small></td>
+                                    <td><span class="badge text-bg-light border">
+                                            <%= row.event_label %>
+                                        </span></td>
+                                    <% if (filters.category==='vpn' ) { %>
+                                        <td><strong>
+                                                <%= row.vpn_name || 'VPN eliminada' %>
+                                            </strong></td>
+                                        <% } %>
+                                            <td>
+                                                <%= row.actor_name || 'Sistema' %>
+                                            </td>
+                                            <td class="pe-4"><span class="audit-data">
+                                                    <%= row.details %>
+                                                </span></td>
+                                </tr>
+                                <% }) %>
+                                    <% if (!rows.length) { %>
+                                        <tr>
+                                            <td colspan="<%= filters.category === 'vpn' ? 5 : 4 %>">
+                                                <div class="empty-state">
+                                                    <h2 class="h6">Sin eventos</h2>
+                                                    <p class="text-body-secondary mb-0">No hay resultados para esta
+                                                        categoría y filtros.</p>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        <% } %>
+                        </tbody>
+                    </table>
+                </div>
+                <% if (total> 0) { %><div
+                        class="card-footer bg-white border-0 d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 px-4 py-3">
+                        <small class="text-body-secondary">Mostrando <%= (page - 1) * pageSize + 1 %>–<%= Math.min(page
+                                    * pageSize, total) %> de <%= total %> registros</small>
+                        <nav aria-label="Páginas del historial">
+                            <ul class="pagination pagination-sm mb-0">
+                                <li class="page-item <%= page <= 1 ? 'disabled' : '' %>"><a class="page-link"
+                                        href="/history?<%= queryFor({ page: page - 1 }) %>"
+                                        aria-label="Página anterior">Anterior</a></li>
+                                <% const firstPage=Math.max(1, page - 2); const lastPage=Math.min(totalPages, page + 2);
+                                    for (let number=firstPage; number <=lastPage; number +=1) { %>
+                                    <li class="page-item <%= number === page ? 'active' : '' %>"><a class="page-link"
+                                            href="/history?<%= queryFor({ page: number }) %>">
+                                            <%= number %>
+                                        </a></li>
+                                    <% } %>
+                                        <li class="page-item <%= page >= totalPages ? 'disabled' : '' %>"><a
+                                                class="page-link" href="/history?<%= queryFor({ page: page + 1 }) %>"
+                                                aria-label="Página siguiente">Siguiente</a></li>
+                            </ul>
+                        </nav>
+                    </div>
+                    <% } %>
+            </section>
+            <%- include('../partials/footer') %>
