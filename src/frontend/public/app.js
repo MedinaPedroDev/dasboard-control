@@ -20,4 +20,10 @@
     const delay = Math.max(0, expiresAt - Date.now() - 5 * 60_000);
     setTimeout(() => bootstrap.Modal.getOrCreateInstance(modalElement).show(), delay);
   }
+
+  document.querySelectorAll('[data-bs-toggle="modal"][role="button"]').forEach((card) => {
+    card.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); card.click(); }
+    });
+  });
 })();

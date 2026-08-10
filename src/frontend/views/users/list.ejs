@@ -1,6 +1,77 @@
 <%- include('../partials/header') %>
-<section class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-end gap-3 mb-4"><div><p class="eyebrow mb-1">Administración</p><h1 class="h2 fw-bold mb-1">Usuarios</h1><p class="text-body-secondary mb-0">Gestiona accesos, roles y contraseñas.</p></div><a class="btn btn-primary" href="/users/new">+ Nuevo usuario</a></section>
-<% if (message) { %><div class="alert alert-success alert-dismissible fade show" role="alert"><%= message %><button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button></div><% } %>
-<% if (password) { %><div class="alert alert-warning" role="alert"><h2 class="h6 alert-heading">Contraseña temporal<%= password.username ? ` para ${password.username}` : '' %></h2><code class="d-block bg-white border rounded p-2 my-2 user-select-all"><%= password.value %></code><small>Guárdala ahora: no volverá a mostrarse.</small></div><% } %>
-<section class="card border-0 shadow-sm"><div class="table-responsive"><table class="table table-hover align-middle mb-0"><thead class="table-light"><tr><th class="ps-4">Usuario</th><th>Rol</th><th>Estado</th><th class="pe-4">Acciones</th></tr></thead><tbody><% users.forEach((user) => { const enabled = user.is_active && !user.locked_at; %><tr><td class="ps-4"><strong class="d-block"><%= user.display_name %></strong><small class="text-body-secondary">@<%= user.username %></small></td><td><span class="badge <%= user.role === 'admin' ? 'text-bg-primary' : 'text-bg-light border' %>"><%= user.role %></span></td><td><span class="badge rounded-pill <%= enabled ? 'text-bg-success' : 'text-bg-secondary' %>"><%= enabled ? 'Activo' : 'Inhabilitado' %></span><% if (user.failed_login_attempts) { %><small class="d-block text-danger mt-1"><%= user.failed_login_attempts %> intentos fallidos</small><% } %></td><td class="pe-4"><div class="d-flex flex-wrap gap-2"><form method="post" action="/users/<%= user.id %>/reset-password" class="m-0"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn btn-sm btn-outline-primary">Restablecer contraseña</button></form><form method="post" action="/users/<%= user.id %>/toggle" class="m-0"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="active" value="<%= enabled ? 'false' : 'true' %>"><button class="btn btn-sm <%= enabled ? 'btn-outline-danger' : 'btn-outline-success' %>"><%= enabled ? 'Inhabilitar' : 'Activar' %></button></form></div></td></tr><% }) %></tbody></table></div></section>
-<%- include('../partials/footer') %>
+    <section class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-end gap-3 mb-4">
+        <div>
+            <p class="eyebrow mb-1">Administración</p>
+            <h1 class="h2 fw-bold mb-1">Usuarios</h1>
+            <p class="text-body-secondary mb-0">Gestiona accesos, roles y contraseñas.</p>
+        </div><a class="btn btn-primary" href="/users/new">+ Nuevo usuario</a>
+    </section>
+    <% if (message) { %>
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <%= message %><button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+        </div>
+        <% } %>
+            <% if (password) { %>
+                <div class="alert alert-warning" role="alert">
+                    <h2 class="h6 alert-heading">Contraseña temporal<%= password.username ? ` para ${password.username}`
+                            : '' %>
+                    </h2><code
+                        class="d-block bg-white border rounded p-2 my-2 user-select-all"><%= password.value %></code><small>Guárdala
+                        ahora: no volverá a mostrarse.</small>
+                </div>
+                <% } %>
+                    <section class="card border-0 shadow-sm">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th class="ps-4">Usuario</th>
+                                        <th>Rol</th>
+                                        <th>Estado</th>
+                                        <th class="pe-4">Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <% users.forEach((user)=> { const enabled = user.is_active && !user.locked_at; %>
+                                        <tr>
+                                            <td class="ps-4"><strong class="d-block">
+                                                    <%= user.display_name %>
+                                                </strong><small class="text-body-secondary">@<%= user.username %>
+                                                        </small></td>
+                                            <td><span
+                                                    class="badge <%= user.role === 'admin' ? 'text-bg-primary' : 'text-bg-light border' %>">
+                                                    <%= user.role %>
+                                                </span></td>
+                                            <td><span
+                                                    class="badge rounded-pill <%= enabled ? 'text-bg-success' : 'text-bg-secondary' %>">
+                                                    <%= enabled ? 'Activo' : 'Inhabilitado' %>
+                                                </span>
+                                                <% if (user.failed_login_attempts) { %><small
+                                                        class="d-block text-danger mt-1">
+                                                        <%= user.failed_login_attempts %> intentos fallidos
+                                                    </small>
+                                                    <% } %>
+                                            </td>
+                                            <td class="pe-4">
+                                                <div class="d-flex flex-wrap gap-2">
+                                                    <form method="post" action="/users/<%= user.id %>/reset-password"
+                                                        class="m-0"><input type="hidden" name="_csrf"
+                                                            value="<%= csrfToken %>"><button
+                                                            class="btn btn-sm btn-outline-primary">Restablecer
+                                                            contraseña</button></form>
+                                                    <form method="post" action="/users/<%= user.id %>/toggle"
+                                                        class="m-0"><input type="hidden" name="_csrf"
+                                                            value="<%= csrfToken %>"><input type="hidden" name="active"
+                                                            value="<%= enabled ? 'false' : 'true' %>"><button
+                                                            class="btn btn-sm <%= enabled ? 'btn-outline-danger' : 'btn-outline-success' %>">
+                                                            <%= enabled ? 'Inhabilitar' : 'Activar' %>
+                                                        </button></form>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        <% }) %>
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+                    <%- include('../partials/footer') %>
